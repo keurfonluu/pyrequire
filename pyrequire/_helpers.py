@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import re
-from typing import Literal, Optional
+from typing import TYPE_CHECKING
+
+
+if TYPE_CHECKING:
+    from typing import Literal, Optional
 
 
 def check_version(
-    current_version: tuple[int | str],
-    required_version: tuple[int | str],
+    current_version: tuple[int | str, ...],
+    required_version: tuple[int | str, ...],
     op: Optional[Literal["<", "<=", "==", ">=", ">"]] = None,
 ) -> bool:
     """
@@ -14,9 +18,9 @@ def check_version(
 
     Parameters
     ----------
-    current_version : tuple[int | str]
+    current_version : tuple[int | str, ...]
         The current version.
-    required_version : tuple[int | str]
+    required_version : tuple[int | str, ...]
         The required version.
     op : {'<', '<=', '==', '>=', '>'}, optional
         The operator to use for comparison.
@@ -51,7 +55,7 @@ def check_version(
 
 def split_name_op_version(
     name_op_version: str,
-) -> tuple[str | None, str | None, tuple[int | str] | None]:
+) -> tuple[str | None, str | None, tuple[int | str, ...] | None]:
     """
     Split a string of the form "name op version" into its components.
 
@@ -66,7 +70,7 @@ def split_name_op_version(
         The name of the package.
     str | None
         The operator used for version comparison.
-    tuple[int | str] | None
+    tuple[int | str, ...] | None
         The version of the package.
 
     """
@@ -84,7 +88,7 @@ def split_name_op_version(
     op = match.group("op")
     version = match.group("version")
 
-    if version:
+    if version is not None:
         version = list(map(lambda x: int(x) if x.isdigit() else x, version.split(".")))
 
         if len(version) < 2:
